@@ -1,11 +1,14 @@
 module Api
   module V1
     class ContactsController < Api::BaseController
+      include ExceptionHandler
+      include Authenticable
+      
       rescue_from ActiveRecord::RecordNotFound, with: :not_found_response
       rescue_from ActiveRecord::RecordInvalid, with: :invalid_response
 
       def index
-        @contacts = Contact.sorted
+        @contacts = current_user.contacts.sorted
                          .search(params[:search])
                          .page(params[:page])
                          .per(20)
@@ -21,23 +24,23 @@ module Api
       end
 
       def show
-        @contact = Contact.find(params[:id])
+        @contact = current_user.contacts.find(params[:id])
         render json: @contact
       end
 
       def create
-        @contact = Contact.create!(contact_params)
+        @contact = current_user.contacts.create!(contact_params)
         render json: @contact, status: :created
       end
 
       def update
-        @contact = Contact.find(params[:id])
+        @contact = current_user.contacts.find(params[:id])
         @contact.update!(contact_params)
         render json: @contact
       end
 
       def destroy
-        @contact = Contact.find(params[:id])
+        @contact = current_user.contacts.find(params[:id])
         @contact.destroy
         head :no_content
       end

@@ -1,4 +1,7 @@
 class Contact < ApplicationRecord
+  # Associations
+  belongs_to :user
+
   # Validations
   validates :first_name, presence: true
   validates :last_name, presence: true
